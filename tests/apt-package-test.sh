@@ -172,6 +172,15 @@ function test_tests_option_publishes_untagged_development_packages_to_tests() {
     assert_not_contains "version tag" "$out"
 }
 
+function test_a_release_on_github_gets_the_packages() {
+    git -C "$PROJECT" config remote.github.pushurl git@github.com:owner/demo.git
+    git -C "$PROJECT" push -q "$WORK/github.git" v1.2.3
+    export APT_REPO_DIR="$APT"
+    (cd "$PROJECT" && "$ROOT/bin/apt-package" --publish >/dev/null 2>&1)
+    assert_contains "gh release create v1.2.3" "$(calls)"
+    assert_contains "-R owner/demo" "$(calls)"
+}
+
 function test_tests_option_requires_publishing() {
     local out
     out=$(cd "$PROJECT" && "$ROOT/bin/apt-package" --tests 2>&1)

@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix: apt-package attaches the packages to the GitHub release again
+
 ### 0.2.0
 
 - change: build versions follow git describe (tag, commits since, hash)

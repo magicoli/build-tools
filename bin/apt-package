@@ -142,7 +142,7 @@ if $PUBLISH; then
     # The GitHub remote and repository (owner/name) of the project, if any,
     # checked before publishing anything
     GITHUB_REPO=
-    if [[ -n "$TAG" && ! $TESTS ]]; then
+    if [[ -n "$TAG" ]] && ! $TESTS; then
         read -r GITHUB_REMOTE GITHUB_REPO < <(
             git -C "$PROJECT_DIR" remote -v | sed -nE \
                 's#^([^[:space:]]+)[[:space:]]+(git@github\.com:|(https|ssh)://([^@/]+@)?github\.com/)([^[:space:]]+)[[:space:]]+\(push\)$#\1 \5#p' |
