@@ -44,6 +44,24 @@ function test_the_tag_and_the_branch_are_pushed_but_not_the_next_version() {
     assert_equals "dev: bump work version to 1.0.1-dev" "$(git -C "$PROJECT" log -1 --format=%s)"
 }
 
+function test_master_is_the_release() {
+    release "" >/dev/null
+    assert_equals "$(git -C "$PROJECT" rev-parse '1.0.0^{commit}')" "$(git -C "$WORK/github.git" rev-parse master)"
+}
+
+function test_a_master_with_commits_of_its_own_stops_before_anything() {
+    local out
+    git -C "$PROJECT" checkout -q -b master
+    printf 'elsewhere\n' >"$PROJECT/OTHER.md"
+    git -C "$PROJECT" add OTHER.md
+    git -C "$PROJECT" commit -q -m "only on master"
+    git -C "$PROJECT" push -q github master
+    git -C "$PROJECT" checkout -q dev
+    out=$(release "")
+    assert_contains "master on github has commits that are not in dev" "$out"
+    assert_empty "$(git -C "$WORK/github.git" tag)"
+}
+
 function test_the_question_shows_one_report_of_what_will_be_published() {
     local out
     unset RELEASE_YES
