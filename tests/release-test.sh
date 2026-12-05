@@ -44,9 +44,16 @@ function test_the_tag_and_the_branch_are_pushed_but_not_the_next_version() {
     assert_equals "dev: bump work version to 1.0.1-dev" "$(git -C "$PROJECT" log -1 --format=%s)"
 }
 
-function test_master_is_the_release() {
+function test_master_is_the_stable_release() {
     release "" >/dev/null
     assert_equals "$(git -C "$PROJECT" rev-parse '1.0.0^{commit}')" "$(git -C "$WORK/github.git" rev-parse master)"
+}
+
+function test_a_pre_release_leaves_master_alone() {
+    printf '1.0.0-beta.1\n' >"$PROJECT/.version"
+    git -C "$PROJECT" commit -q -am "a beta"
+    release "" >/dev/null
+    assert_empty "$(git -C "$WORK/github.git" branch --list master)"
 }
 
 function test_a_master_with_commits_of_its_own_stops_before_anything() {

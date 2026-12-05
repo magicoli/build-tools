@@ -94,8 +94,8 @@ passphrase of the key, before anything is pushed; when a prompt times out becaus
 trying again is offered (with no terminal to answer, it stops). The next development version is committed, not pushed: it goes
 with the next release.
 
-`master` on the release remote is the last release: the release moves it to the tag, and stops before anything if `master` has
-commits that the branch released does not have.
+`master` on the release remote is the last stable release: a stable release moves it to the tag, and stops before anything if
+`master` has commits that the branch released does not have. A pre-release leaves `master` alone.
 
 Release settings are read from the project's `.env`. `release --tests` also reads `tests/.env` afterwards. Exported caller settings, including inline assignments, take precedence over both files; package publication preserves these overrides. Repository `.env` settings provide defaults.
 

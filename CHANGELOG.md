@@ -2,7 +2,7 @@
 
 ### Unreleased
 
-- update: a release moves master to the release, and stops first if master has commits of its own
+- update: a stable release moves master to the release, and stops first if master has commits of its own
 - fix: apt-package attaches the packages to the GitHub release again
 
 ### 0.2.0

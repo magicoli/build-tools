@@ -6,7 +6,7 @@
 #   build-tools release [WHAT]      the whole release, after one question that shows what will be published: the release
 #                              commit (.version, the family required by version, CHANGELOG; its message is v<version>
 #                              then the changelog, verbatim, like the message of the tag), the tag, the push to
-#                              RELEASE_REMOTE (github) of the branch, the tag and master (moved to the release), the zip,
+#                              RELEASE_REMOTE (github) of the branch, the tag and master (a stable release only), the zip,
 #                              the publication (apt repository, GitHub release with the Debian packages and the zip; a
 #                              project with no packaging/*.yaml has the zip alone), then
 #                              the next development version, committed here and not pushed: it goes with the next release
@@ -224,8 +224,8 @@ if packaged; then
 	done
 fi
 
-# master is the last release: it has nothing the branch does not have, so the release moves it forward
-if [[ $tag_remote == 0 && -n "$(git ls-remote "$remote" refs/heads/master)" ]]; then
+# master is the last stable release: it has nothing the branch does not have, so a stable release moves it forward
+if [[ $new != *-* && $tag_remote == 0 && -n "$(git ls-remote "$remote" refs/heads/master)" ]]; then
 	git fetch -q "$remote" master
 	git merge-base --is-ancestor FETCH_HEAD HEAD || die "master on $remote has commits that are not in $branch: merge them into $branch first"
 fi
@@ -270,12 +270,13 @@ if [[ $tag_local == 0 ]]; then
 	git tag -a "$tag" -m "v$new" -m "$(changelog_section "$new")"
 fi
 
-# The branch, the tag and master go together; the release commit is the last of the branch here, the next version is not pushed
+# The branch, the tag and, for a stable release, master go together; the release commit is the last of the branch here,
+# the next version is not pushed
 if [[ $tag_remote == 0 ]]; then
 	git push "$remote" "$branch"
 	git push "$remote" "$tag"
 fi
-if [[ $(git ls-remote "$remote" refs/heads/master | cut -f1) != $(git rev-parse "$tag^{commit}") ]]; then
+if [[ $new != *-* && $(git ls-remote "$remote" refs/heads/master | cut -f1) != $(git rev-parse "$tag^{commit}") ]]; then
 	git push "$remote" "$tag^{commit}:refs/heads/master"
 fi
 
