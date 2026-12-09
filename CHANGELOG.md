@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix: stage a project that distributes no composer.json (data alone) without running composer
 - update: a stable release moves master to the release, and stops first if master has commits of its own
 - fix: apt-package attaches the packages to the GitHub release again
 
