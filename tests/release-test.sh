@@ -391,3 +391,14 @@ function test_regular_release_reads_project_settings_only() {
     assert_contains '(main/project)' "$output"
     assert_not_contains '(main/test)' "$output"
 }
+
+function test_the_files_of_packaging_build_assets_go_to_the_github_release() {
+    local out
+    printf '#!/usr/bin/env bash\necho one >"$1/demo-part-one.iar"\necho two >"$1/demo-part-two.iar"\n' >"$PROJECT/packaging/build-assets"
+    chmod +x "$PROJECT/packaging/build-assets"
+    git -C "$PROJECT" add -A
+    git -C "$PROJECT" commit -q -m "files of the release"
+    out=$(release "")
+    assert_contains "  assets: zip, deb (demo), packaging/build-assets" "$out"
+    assert_contains "gh release upload 1.0.0 dist/demo-1.0.0.zip dist/assets-1.0.0/demo-part-one.iar dist/assets-1.0.0/demo-part-two.iar" "$(calls)"
+}

@@ -188,6 +188,7 @@ show_plan() {
 		destinations=$(apt_distributions "$new" "$first_package" | tr ' ' ',')
 		publication="$(apt_setting APT_REPO_HOST) ($destinations/$(apt_component_of "$new")), $publication"
 	fi
+	[[ ! -x packaging/build-assets ]] || assets+=", packaging/build-assets"
 	report="preparing to publish $project $new"
 	report+=$'\n'$(printf '  %s %s' "tag:" "$tag")
 	report+=$'\n'$(printf '  %s %s' "msg:" "v$new")
@@ -301,6 +302,12 @@ done < <(
 (
 	cd "$work"
 	"$BUILD_TOOLS/libexec/build" zip
+	# Files of the release besides the zip and the packages, made by the project (packaging/build-assets DIR)
+	if [[ -x packaging/build-assets ]]; then
+		rm -rf "dist/assets-$tag"
+		mkdir -p "dist/assets-$tag"
+		packaging/build-assets "dist/assets-$tag"
+	fi
 	if packaged; then
 		# The packages are published by apt-package: the apt repository, and the GitHub release (created from the tag, with
 		# the packages and their signed checksums)
@@ -327,11 +334,14 @@ assets=("dist/$name-$VERSION.zip")
 for deb in dist/*_"${DEB_VERSION}"_*.deb; do
 	[[ ! -e "$deb" ]] || assets+=("$deb")
 done
+for extra in dist/assets-"$tag"/*; do
+	[[ ! -f "$extra" ]] || assets+=("$extra")
+done
 # apt-package signs the checksums of what it publishes; after an interrupted publication it publishes nothing more, so
 # they are made here, the same way
 if [[ -n "$key" && ${#assets[@]} -gt 1 ]]; then
 	names=()
-	for asset in "${assets[@]:1}"; do names+=("${asset##*/}"); done
+	for asset in "${assets[@]:1}"; do names+=("${asset#dist/}"); done
 	(cd dist && shasum -a 256 "${names[@]}" >SHA256SUMS)
 	retry "The signature of the checksums" gpg --yes --armor --detach-sign --local-user "$key" --output dist/SHA256SUMS.asc dist/SHA256SUMS
 	assets+=(dist/SHA256SUMS dist/SHA256SUMS.asc)
