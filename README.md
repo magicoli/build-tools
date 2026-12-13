@@ -29,6 +29,9 @@ It brings [bash-tools](https://github.com/magicoli/bash-tools), whose functions 
 | `apt-package [--publish] [--tests]` | builds the Debian packages of `packaging/*.yaml` and publishes them; `--tests` targets the configured unsigned test distribution |
 | `apt-publish PACKAGE.deb…`        | adds packages to an apt repository and publishes it; `--resume` publishes what a failed signature left pending                       |
 
+A build goes to the test distribution (`release --tests`) first, and is installed and tested live on a server that follows it,
+before any pre-release or release: those reach every server that follows their components, unknown ones included.
+
 ### In a project
 
 A project keeps two small scripts where one looks for them, `dev/build.sh` and `dev/release.sh`, that call the commands of its `vendor` folder:
