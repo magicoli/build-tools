@@ -1,6 +1,6 @@
 ## Changelog
 
-### Unreleased
+### 0.2.1
 
 - new: packaging/build-assets DIR makes files the release attaches besides the zip and the packages
 - fix: stage a project that distributes no composer.json (data alone) without running composer
